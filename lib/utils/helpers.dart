@@ -682,6 +682,7 @@ String overDueKey = 'overdue';
 String dueTodayKey = 'due_today';
 String completedKey = 'completed';
 String allLeadsKey = 'all';
+String upcomingKey = 'upcoming';
 
 Future<bool> handleLocationAccess() async {
   bool serviceEnabled = await Geolocator.isLocationServiceEnabled();

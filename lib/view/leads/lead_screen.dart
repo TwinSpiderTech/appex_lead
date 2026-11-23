@@ -30,7 +30,7 @@ class _LeadScreenState extends State<LeadScreen> {
       cont.getLeads(reset: true, status: overDueKey);
       cont.getLeads(reset: true, status: dueTodayKey);
       // cont.getLeads(reset: true, status: completedKey);
-      cont.getLeads(reset: true, status: allLeadsKey);
+      cont.getLeads(reset: true, status: upcomingKey);
     });
   }
 
@@ -109,9 +109,9 @@ class _LeadScreenState extends State<LeadScreen> {
               ),
               HistoryTab(
                 cont: cont,
-                history: cont.allLeads,
-                isLoading: cont.allLeadsLoading,
-                status: allLeadsKey,
+                history: cont.upcomingLeads,
+                isLoading: cont.upcomingLoading,
+                status: upcomingKey,
               ),
               HistoryTab(
                 cont: cont,
@@ -149,14 +149,13 @@ class _LeadScreenState extends State<LeadScreen> {
                             bool isLoading = false;
 
                             if (c.tabController.index == 0) {
-                              currentPage = c.pvpPage;
-                              hasNext = c.pvpHasNext;
-                              isLoading =
-                                  c.physicalVerificationPendingLoading.value;
-                            } else if (c.tabController.index == 1) {
                               currentPage = c.ongoingPage;
                               hasNext = c.ongoingHasNext;
                               isLoading = c.ongoingLoading.value;
+                            } else if (c.tabController.index == 1) {
+                              currentPage = c.upcomingPage;
+                              hasNext = c.upcomingHasNext;
+                              isLoading = c.upcomingLoading.value;
                             } else if (c.tabController.index == 2) {
                               currentPage = c.pendingPage;
                               hasNext = c.pendingHasNext;
@@ -250,6 +249,10 @@ class HistoryTab extends StatelessWidget {
                 ? cont.pendingSearchCont
                 : status == dueTodayKey
                 ? cont.ongoingSearchCont
+                : status == upcomingKey
+                ? cont.upcomingSearchCont
+                : status == allLeadsKey
+                ? cont.allSearchCont
                 : cont.closedSearchCont,
             onChanged: (val) {
               cont.onSearchChanged(val, status);
