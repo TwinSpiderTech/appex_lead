@@ -56,7 +56,6 @@ class DefaultFirebaseOptions {
     projectId: 'appex-trading',
     storageBucket: 'appex-trading.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDLM65c7K36Ik86flcYWJUA1Xz1bT80A9A',
     appId: '1:494118862427:ios:e3fbec029ccb718a4f097e',
@@ -65,5 +64,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'appex-trading.firebasestorage.app',
     iosBundleId: 'com.twinspider.appexFieldForce',
   );
-
 }

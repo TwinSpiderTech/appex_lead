@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "3467906509",
+    "project_id": "ts-fieldforce",
+    "storage_bucket": "ts-fieldforce.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:3467906509:android:379a5fb3b964652fcd8884",
+        "android_client_info": {
+          "package_name": "com.twinspider.ts_fieldforce"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiQOdxKymMQPNdO91OFEQq2AlE0UIS5Xw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
