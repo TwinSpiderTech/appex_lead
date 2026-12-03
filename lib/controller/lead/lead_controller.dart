@@ -220,9 +220,14 @@ class LeadController extends GetxController
     update();
   }
 
-  void nextPage() async {
-    String? status;
-    if (tabController.index == 0) {
+  void nextPage({String? status}) async {
+    if (status == completedKey) {
+      if (!closedHasNext) return;
+      closedPage++;
+    } else if (status == allLeadsKey) {
+      if (!allLeadsHasNext) return;
+      allLeadPage++;
+    } else if (tabController.index == 0) {
       if (!ongoingHasNext) return;
       ongoingPage++;
       status = dueTodayKey;
@@ -243,9 +248,14 @@ class LeadController extends GetxController
     if (status != null) await getLeads(status: status);
   }
 
-  void previousPage() async {
-    String? status;
-    if (tabController.index == 0) {
+  void previousPage({String? status}) async {
+    if (status == completedKey) {
+      if (closedPage <= 1) return;
+      closedPage--;
+    } else if (status == allLeadsKey) {
+      if (allLeadPage <= 1) return;
+      allLeadPage--;
+    } else if (tabController.index == 0) {
       if (ongoingPage <= 1) return;
       ongoingPage--;
       status = dueTodayKey;

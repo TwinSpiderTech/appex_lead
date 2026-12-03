@@ -149,10 +149,21 @@ class DashController extends GetxController {
   RxString leadsTitle = "My Setups".obs;
   RxString interactionsTitle = "My Visits".obs;
   RxString pendingVisitsTitle = "Pending Visit".obs;
-  RxString complatedLeadsTitle = "History".obs;
+  RxString complatedLeadsTitle = "All Setups".obs;
   RxString draftMenuTitle = "Drafts".obs;
   RxString draftLeadTitle = "Setups".obs;
   RxString draftInteractionTitle = "Visits".obs;
+
+  RxList<String> mainMenuOrder = <String>[
+    'my_leads',
+    'my_interactions',
+    'pending_visits',
+    'complated_leads',
+  ].obs;
+  RxList<String> draftMenuOrder = <String>[
+    'draft_leads',
+    'draft_interactions',
+  ].obs;
 
   RxMap<String, dynamic> tickets = <String, dynamic>{}.obs;
 
@@ -216,6 +227,25 @@ class DashController extends GetxController {
         }
 
         final mainItems = mainMenu['items'] ?? {};
+        if (mainItems is Map && mainItems.isNotEmpty) {
+          const defaultMainOrder = [
+            'my_leads',
+            'my_interactions',
+            'pending_visits',
+            'complated_leads',
+          ];
+          final apiKeys = mainItems.keys.map((e) => e.toString()).toList();
+          mainMenuOrder.value = [
+            for (final k in apiKeys)
+              if (defaultMainOrder.contains(k) || k == 'completed_leads')
+                k == 'completed_leads' ? 'complated_leads' : k,
+            for (final k in defaultMainOrder)
+              if (!apiKeys.contains(k) &&
+                  !(k == 'complated_leads' &&
+                      apiKeys.contains('completed_leads')))
+                k,
+          ];
+        }
         if (mainItems['my_leads'] != null) {
           leadsTitle.value = mainItems['my_leads'];
           updateLeadsTitle(leadsTitle.value);
@@ -229,8 +259,10 @@ class DashController extends GetxController {
           pendingVisitsTitle.value = mainItems['pending_visits'];
           updatePendingVisitsTitle(pendingVisitsTitle.value);
         }
-        if (mainItems['complated_leads'] != null) {
-          complatedLeadsTitle.value = mainItems['complated_leads'];
+        final completedLabel =
+            mainItems['complated_leads'] ?? mainItems['completed_leads'];
+        if (completedLabel != null) {
+          complatedLeadsTitle.value = completedLabel;
           updateCompletedLeadsTitle(complatedLeadsTitle.value);
         }
 
@@ -240,6 +272,16 @@ class DashController extends GetxController {
         }
 
         final draftItems = draftsData['items'] ?? {};
+        if (draftItems is Map && draftItems.isNotEmpty) {
+          const defaultDraftOrder = ['draft_leads', 'draft_interactions'];
+          final apiKeys = draftItems.keys.map((e) => e.toString()).toList();
+          draftMenuOrder.value = [
+            for (final k in apiKeys)
+              if (defaultDraftOrder.contains(k)) k,
+            for (final k in defaultDraftOrder)
+              if (!apiKeys.contains(k)) k,
+          ];
+        }
         if (draftItems['draft_leads'] != null) {
           draftLeadTitle.value = draftItems['draft_leads'];
           updateDraftLeadTitle(draftLeadTitle.value);

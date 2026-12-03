@@ -21,7 +21,7 @@ class _LeadHistoryState extends State<LeadHistory> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cont = Get.find<LeadController>();
-      cont.getLeads(reset: true, status: completedKey);
+      cont.getLeads(reset: true, status: allLeadsKey);
     });
     super.initState();
   }
@@ -50,9 +50,9 @@ class _LeadHistoryState extends State<LeadHistory> {
 
           body: HistoryTab(
             cont: cont,
-            history: cont.closedLeads,
-            isLoading: cont.closedLoading,
-            status: completedKey,
+            history: cont.allLeads,
+            isLoading: cont.allLeadsLoading,
+            status: allLeadsKey,
           ),
 
           floatingActionButtonLocation:
@@ -76,9 +76,9 @@ class _LeadHistoryState extends State<LeadHistory> {
                             bool hasNext = false;
                             bool isLoading = false;
 
-                            currentPage = c.closedPage;
-                            hasNext = c.closedHasNext;
-                            isLoading = c.closedLoading.value;
+                            currentPage = c.allLeadPage;
+                            hasNext = c.allLeadsHasNext;
+                            isLoading = c.allLeadsLoading.value;
 
                             return Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -93,7 +93,9 @@ class _LeadHistoryState extends State<LeadHistory> {
                                           label: "Previous",
                                           onTap: () => {
                                             currentPage > 1
-                                                ? c.previousPage()
+                                                ? c.previousPage(
+                                                    status: allLeadsKey,
+                                                  )
                                                 : null,
                                           },
                                         )
@@ -115,7 +117,11 @@ class _LeadHistoryState extends State<LeadHistory> {
                                           disabled: !hasNext,
                                           label: "Next",
                                           onTap: () => {
-                                            hasNext ? c.nextPage() : null,
+                                            hasNext
+                                                ? c.nextPage(
+                                                    status: allLeadsKey,
+                                                  )
+                                                : null,
                                           },
                                         )
                                       : null,

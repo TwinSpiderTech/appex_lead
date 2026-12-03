@@ -641,7 +641,7 @@ updatePendingVisitsTitle(String title) async => await setDataToPrefs(
   type: 'string',
 );
 Future<String> getCompletedLeadsTitle() async =>
-    await getData(key: completedLeadsTitleKey, type: 'string') ?? "History";
+    await getData(key: completedLeadsTitleKey, type: 'string') ?? "All Setups";
 
 updateCompletedLeadsTitle(String title) async => await setDataToPrefs(
   key: completedLeadsTitleKey,

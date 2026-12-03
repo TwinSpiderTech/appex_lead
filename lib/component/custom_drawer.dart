@@ -70,56 +70,14 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   _buildSectionHeader(dash.mainMenuTitle.value),
-                  DrawerItem(
-                    title: dash.leadsTitle.value,
-                    icon: HugeIcons.strokeRoundedFolder01,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const LeadScreen());
-                    },
-                  ),
-                  DrawerItem(
-                    title: dash.interactionsTitle.value,
-                    icon: HugeIcons.strokeRoundedMessage01,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const InteractionScreen());
-                    },
-                  ),
-                  DrawerItem(
-                    title: dash.pendingVisitsTitle.value,
-                    icon: HugeIcons.strokeRoundedCalendar01,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const PendingVisitsScreen());
-                    },
-                  ),
-                  DrawerItem(
-                    title: dash.complatedLeadsTitle.value,
-                    icon: HugeIcons.strokeRoundedTransactionHistory,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const LeadHistory());
-                    },
-                  ),
+                  ...dash.mainMenuOrder
+                      .map((key) => _buildMainMenuItem(key, dash))
+                      .whereType<Widget>(),
                   const SizedBox(height: 16),
                   _buildSectionHeader(dash.draftMenuTitle.value),
-                  DrawerItem(
-                    title: dash.draftLeadTitle.value,
-                    icon: HugeIcons.strokeRoundedDocumentCode,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const DraftsScreen());
-                    },
-                  ),
-                  DrawerItem(
-                    title: dash.draftInteractionTitle.value,
-                    icon: HugeIcons.strokeRoundedMessageQuestion,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const InteractionDraftsScreen());
-                    },
-                  ),
+                  ...dash.draftMenuOrder
+                      .map((key) => _buildDraftMenuItem(key, dash))
+                      .whereType<Widget>(),
                   const SizedBox(height: 16),
                   _buildSectionHeader("SETTINGS"),
                   DrawerItem(
@@ -162,6 +120,75 @@ class _CustomDrawerState extends State<CustomDrawer> {
         ],
       ),
     );
+  }
+
+  Widget? _buildMainMenuItem(String key, DashController dash) {
+    switch (key) {
+      case 'my_leads':
+        return DrawerItem(
+          title: dash.leadsTitle.value,
+          icon: HugeIcons.strokeRoundedFolder01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const LeadScreen());
+          },
+        );
+      case 'my_interactions':
+        return DrawerItem(
+          title: dash.interactionsTitle.value,
+          icon: HugeIcons.strokeRoundedMessage01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const InteractionScreen());
+          },
+        );
+      case 'pending_visits':
+        return DrawerItem(
+          title: dash.pendingVisitsTitle.value,
+          icon: HugeIcons.strokeRoundedCalendar01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const PendingVisitsScreen());
+          },
+        );
+      case 'complated_leads':
+      case 'completed_leads':
+        return DrawerItem(
+          title: dash.complatedLeadsTitle.value,
+          icon: HugeIcons.strokeRoundedTransactionHistory,
+          onTap: () {
+            Get.back();
+            Get.to(() => const LeadHistory());
+          },
+        );
+      default:
+        return null;
+    }
+  }
+
+  Widget? _buildDraftMenuItem(String key, DashController dash) {
+    switch (key) {
+      case 'draft_leads':
+        return DrawerItem(
+          title: dash.draftLeadTitle.value,
+          icon: HugeIcons.strokeRoundedDocumentCode,
+          onTap: () {
+            Get.back();
+            Get.to(() => const DraftsScreen());
+          },
+        );
+      case 'draft_interactions':
+        return DrawerItem(
+          title: dash.draftInteractionTitle.value,
+          icon: HugeIcons.strokeRoundedMessageQuestion,
+          onTap: () {
+            Get.back();
+            Get.to(() => const InteractionDraftsScreen());
+          },
+        );
+      default:
+        return null;
+    }
   }
 
   Widget _buildHeader(BuildContext context) {
