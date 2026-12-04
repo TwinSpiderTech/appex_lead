@@ -149,7 +149,9 @@ class DashController extends GetxController {
   RxString leadsTitle = "My Setups".obs;
   RxString interactionsTitle = "My Visits".obs;
   RxString pendingVisitsTitle = "Pending Visit".obs;
-  RxString complatedLeadsTitle = "All Setups".obs;
+  RxString complatedLeadsTitle = "History".obs;
+  RxString allLeadsTitle = "All Setups".obs;
+  RxString routeTrackingTitle = "Route Tracking".obs;
   RxString draftMenuTitle = "Drafts".obs;
   RxString draftLeadTitle = "Setups".obs;
   RxString draftInteractionTitle = "Visits".obs;
@@ -229,21 +231,24 @@ class DashController extends GetxController {
         final mainItems = mainMenu['items'] ?? {};
         if (mainItems is Map && mainItems.isNotEmpty) {
           const defaultMainOrder = [
+            'all_leads',
             'my_leads',
             'my_interactions',
             'pending_visits',
             'complated_leads',
           ];
-          final apiKeys = mainItems.keys.map((e) => e.toString()).toList();
+          const keyAliases = {
+            'pending_visit': 'pending_visits',
+            'completed_leads': 'complated_leads',
+          };
+          final normalizedApiKeys = mainItems.keys
+              .map((e) => keyAliases[e.toString()] ?? e.toString())
+              .where((k) => defaultMainOrder.contains(k) || k == 'route_tracking')
+              .toList();
           mainMenuOrder.value = [
-            for (final k in apiKeys)
-              if (defaultMainOrder.contains(k) || k == 'completed_leads')
-                k == 'completed_leads' ? 'complated_leads' : k,
+            ...normalizedApiKeys,
             for (final k in defaultMainOrder)
-              if (!apiKeys.contains(k) &&
-                  !(k == 'complated_leads' &&
-                      apiKeys.contains('completed_leads')))
-                k,
+              if (!normalizedApiKeys.contains(k)) k,
           ];
         }
         if (mainItems['my_leads'] != null) {
@@ -255,9 +260,17 @@ class DashController extends GetxController {
           interactionsTitle.value = mainItems['my_interactions'];
           updateInteractionsTitle(interactionsTitle.value);
         }
-        if (mainItems['pending_visits'] != null) {
-          pendingVisitsTitle.value = mainItems['pending_visits'];
+        final pendingVisitLabel =
+            mainItems['pending_visit'] ?? mainItems['pending_visits'];
+        if (pendingVisitLabel != null) {
+          pendingVisitsTitle.value = pendingVisitLabel;
           updatePendingVisitsTitle(pendingVisitsTitle.value);
+        }
+        if (mainItems['all_leads'] != null) {
+          allLeadsTitle.value = mainItems['all_leads'];
+        }
+        if (mainItems['route_tracking'] != null) {
+          routeTrackingTitle.value = mainItems['route_tracking'];
         }
         final completedLabel =
             mainItems['complated_leads'] ?? mainItems['completed_leads'];

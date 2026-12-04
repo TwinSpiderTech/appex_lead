@@ -1,4 +1,5 @@
 import 'package:appex_lead/component/custom_drawer.dart';
+import 'package:appex_lead/component/custom_search_bar.dart';
 import 'package:appex_lead/component/summary_card.dart';
 import 'package:appex_lead/controller/dash/dash_controller.dart';
 import 'package:appex_lead/controller/lead/lead_controller.dart';
@@ -64,7 +65,7 @@ class _DashboardState extends State<Dashboard> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                   Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 18.0),
                     child: Text(
                       "Location is required to continue",
@@ -235,24 +236,12 @@ class _DashboardState extends State<Dashboard> {
   }
 
   Widget _buildSearchBar(DashController controller) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.grey.shade100,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Obx(
-        () => TextField(
-          controller: controller.searchCont,
-          onChanged: controller.onSearchChanged,
-          decoration: InputDecoration(
-            hintText:
-                "Search ${controller.leadFormTitle.value.toLowerCase()}s...",
-            hintStyle: TextStyle(color: Colors.grey.shade500, fontSize: 14),
-            prefixIcon: Icon(Icons.search, color: Colors.grey.shade500),
-            border: InputBorder.none,
-            contentPadding: const EdgeInsets.symmetric(vertical: 15),
-          ),
-        ),
+    return Obx(
+      () => CustomSearchBar(
+        padding: EdgeInsets.zero,
+        controller: controller.searchCont,
+        onChanged: controller.onSearchChanged,
+        hintText: "Search ${controller.leadFormTitle.value.toLowerCase()}s...",
       ),
     );
   }
@@ -676,19 +665,19 @@ class _DashboardState extends State<Dashboard> {
           "screen": LeadScreen(),
         },
         'my_interactions': {
-          "title": "${controller.interactionFormTitle.value}s",
+          "title": "${controller.interactionFormTitle.value}",
           "subtitle": "",
           "icon": HugeIcons.strokeRoundedMessage01,
           "screen": InteractionScreen(),
         },
         'draft_leads': {
-          "title": "Draft ${controller.leadFormTitle.value}s",
+          "title": "Draft ${controller.leadFormTitle.value}",
           "subtitle": "",
           "icon": HugeIcons.strokeRoundedFile01,
           "screen": DraftsScreen(),
         },
         'draft_interactions': {
-          "title": "Draft ${controller.interactionFormTitle.value}s",
+          "title": "Draft ${controller.interactionFormTitle.value}",
           "subtitle": "",
           "icon": HugeIcons.strokeRoundedFile02,
           "screen": InteractionDraftsScreen(),
@@ -761,7 +750,7 @@ class _DashboardState extends State<Dashboard> {
                         const SizedBox(height: 4),
                         Text(
                           dig(tickets, [key, 'subtitle']) ?? "",
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: primaryTextStyle.copyWith(
                             color: colorManager.textColor,

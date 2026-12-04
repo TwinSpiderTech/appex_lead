@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:appex_lead/component/custom_appbar.dart';
+import 'package:appex_lead/component/custom_search_bar.dart';
 import 'package:appex_lead/component/custom_button.dart';
 import 'package:appex_lead/component/custom_input_field.dart';
 import 'package:appex_lead/controller/dash/dash_controller.dart';
@@ -50,6 +51,7 @@ class _LeadScreenState extends State<LeadScreen> {
                   Get.back();
                 },
                 title: Get.find<DashController>().leadFormTitle.value + 's',
+
                 bottom: TabBar(
                   controller: cont.tabController,
                   indicatorColor: colorManager.primaryColor,
@@ -99,34 +101,34 @@ class _LeadScreenState extends State<LeadScreen> {
           ),
           backgroundColor: colorManager.bgDark,
           body: TabBarView(
-            controller: cont.tabController,
-            children: [
-              HistoryTab(
-                cont: cont,
-                history: cont.ongoingLeads,
-                isLoading: cont.ongoingLoading,
-                status: dueTodayKey,
-              ),
-              HistoryTab(
-                cont: cont,
-                history: cont.upcomingLeads,
-                isLoading: cont.upcomingLoading,
-                status: upcomingKey,
-              ),
-              HistoryTab(
-                cont: cont,
-                history: cont.pendingLeads,
-                isLoading: cont.pendingLoading,
-                status: overDueKey,
-              ),
-              // HistoryTab(
-              //   cont: cont,
-              //   history: cont.closedLeads,
-              //   isLoading: cont.closedLoading,
-              //   status: completedKey,
-              // ),
-            ],
-          ),
+                  controller: cont.tabController,
+                  children: [
+                    HistoryTab(
+                      cont: cont,
+                      history: cont.ongoingLeads,
+                      isLoading: cont.ongoingLoading,
+                      status: dueTodayKey,
+                    ),
+                    HistoryTab(
+                      cont: cont,
+                      history: cont.upcomingLeads,
+                      isLoading: cont.upcomingLoading,
+                      status: upcomingKey,
+                    ),
+                    HistoryTab(
+                      cont: cont,
+                      history: cont.pendingLeads,
+                      isLoading: cont.pendingLoading,
+                      status: overDueKey,
+                    ),
+                    // HistoryTab(
+                    //   cont: cont,
+                    //   history: cont.closedLeads,
+                    //   isLoading: cont.closedLoading,
+                    //   status: completedKey,
+                    // ),
+                  ],
+                ),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.miniCenterDocked,
           floatingActionButton: keyboardVisible
@@ -238,26 +240,22 @@ class HistoryTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(
+        CustomSearchBar(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: CustomInputField(
-            isRequired: false,
-            hint:
-                "Search ${Get.find<DashController>().leadFormTitle.value}s...",
-            prefixIcon: Icon(Icons.search, color: colorManager.dynamicColor),
-            controller: status == overDueKey
-                ? cont.pendingSearchCont
-                : status == dueTodayKey
-                ? cont.ongoingSearchCont
-                : status == upcomingKey
-                ? cont.upcomingSearchCont
-                : status == allLeadsKey
-                ? cont.allSearchCont
-                : cont.closedSearchCont,
-            onChanged: (val) {
-              cont.onSearchChanged(val, status);
-            },
-          ),
+          hintText:
+              "Search ${Get.find<DashController>().leadFormTitle.value}s...",
+          controller: status == overDueKey
+              ? cont.pendingSearchCont
+              : status == dueTodayKey
+              ? cont.ongoingSearchCont
+              : status == upcomingKey
+              ? cont.upcomingSearchCont
+              : status == allLeadsKey
+              ? cont.allSearchCont
+              : cont.closedSearchCont,
+          onChanged: (val) {
+            cont.onSearchChanged(val, status);
+          },
         ),
         Expanded(
           child: Obx(

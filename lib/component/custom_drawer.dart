@@ -9,6 +9,7 @@ import 'package:appex_lead/view/interaction/interaction_drafts_screen.dart';
 import 'package:appex_lead/view/leads/lead_history.dart';
 import 'package:appex_lead/view/leads/lead_screen.dart';
 import 'package:appex_lead/view/leads/pending_visits_screen.dart';
+import 'package:appex_lead/view/tracking/route_history.dart';
 import 'package:appex_lead/view/method_channel_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -143,12 +144,22 @@ class _CustomDrawerState extends State<CustomDrawer> {
           },
         );
       case 'pending_visits':
+      case 'pending_visit':
         return DrawerItem(
           title: dash.pendingVisitsTitle.value,
           icon: HugeIcons.strokeRoundedCalendar01,
           onTap: () {
             Get.back();
             Get.to(() => const PendingVisitsScreen());
+          },
+        );
+      case 'all_leads':
+        return DrawerItem(
+          title: dash.allLeadsTitle.value,
+          icon: HugeIcons.strokeRoundedTransactionHistory,
+          onTap: () {
+            Get.back();
+            Get.to(() => const LeadHistory(isAllLeads: true));
           },
         );
       case 'complated_leads':
@@ -158,7 +169,16 @@ class _CustomDrawerState extends State<CustomDrawer> {
           icon: HugeIcons.strokeRoundedTransactionHistory,
           onTap: () {
             Get.back();
-            Get.to(() => const LeadHistory());
+            Get.to(() => const LeadHistory(isAllLeads: false));
+          },
+        );
+      case 'route_tracking':
+        return DrawerItem(
+          title: dash.routeTrackingTitle.value,
+          icon: HugeIcons.strokeRoundedLocation01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const RouteHistoryScreen());
           },
         );
       default:

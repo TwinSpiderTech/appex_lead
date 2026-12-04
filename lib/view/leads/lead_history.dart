@@ -1,5 +1,6 @@
 import 'package:appex_lead/component/custom_appbar.dart';
 import 'package:appex_lead/component/custom_button.dart';
+import 'package:appex_lead/component/custom_date_filter.dart';
 import 'package:appex_lead/controller/dash/dash_controller.dart';
 import 'package:appex_lead/controller/lead/lead_controller.dart';
 import 'package:appex_lead/main.dart';
@@ -10,7 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 class LeadHistory extends StatefulWidget {
-  const LeadHistory({super.key});
+  final bool isAllLeads;
+  const LeadHistory({super.key, this.isAllLeads = false});
 
   @override
   State<LeadHistory> createState() => _LeadHistoryState();
@@ -21,7 +23,10 @@ class _LeadHistoryState extends State<LeadHistory> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final cont = Get.find<LeadController>();
-      cont.getLeads(reset: true, status: allLeadsKey);
+      cont.getLeads(
+        reset: true,
+        status: widget.isAllLeads ? allLeadsKey : completedKey,
+      );
     });
     super.initState();
   }
@@ -35,24 +40,66 @@ class _LeadHistoryState extends State<LeadHistory> {
         return Scaffold(
           backgroundColor: colorManager.bgDark,
           appBar: PreferredSize(
-            preferredSize: const Size.fromHeight(kToolbarHeight + 48),
+            preferredSize: widget.isAllLeads
+                ? Size.fromHeight(kToolbarHeight)
+                : const Size.fromHeight(kToolbarHeight + 48),
             child: Obx(
               () => CustomAppBar(
                 onNavigateBack: () {
                   cont.clearForm();
                   Get.back();
                 },
-                title:
-                    Get.find<DashController>().complatedLeadsTitle.value + 's',
+                title: widget.isAllLeads
+                    ? Get.find<DashController>().allLeadsTitle.value
+                    : Get.find<DashController>().complatedLeadsTitle.value,
+                actions: [
+                  Obx(
+                    () => CustomDateFilterButton(
+                      startDate: cont.startDate.value,
+                      endDate: cont.endDate.value,
+                      onDateRangeSelected: (start, end) {
+                        cont.startDate.value = start;
+                        cont.endDate.value = end;
+                        cont.getLeads(
+                          reset: true,
+                          status: widget.isAllLeads ? allLeadsKey : completedKey,
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
               ),
             ),
           ),
 
-          body: HistoryTab(
-            cont: cont,
-            history: cont.allLeads,
-            isLoading: cont.allLeadsLoading,
-            status: allLeadsKey,
+          body: Column(
+            children: [
+              Obx(
+                () => ActiveDateFilterBanner(
+                  startDate: cont.startDate.value,
+                  endDate: cont.endDate.value,
+                  onClear: () {
+                    cont.startDate.value = null;
+                    cont.endDate.value = null;
+                    cont.getLeads(
+                      reset: true,
+                      status: widget.isAllLeads ? allLeadsKey : completedKey,
+                    );
+                  },
+                ),
+              ),
+              Expanded(
+                child: HistoryTab(
+                  cont: cont,
+                  history: widget.isAllLeads ? cont.allLeads : cont.closedLeads,
+                  isLoading: widget.isAllLeads
+                      ? cont.allLeadsLoading
+                      : cont.closedLoading,
+                  status: widget.isAllLeads ? allLeadsKey : completedKey,
+                ),
+              ),
+            ],
           ),
 
           floatingActionButtonLocation:

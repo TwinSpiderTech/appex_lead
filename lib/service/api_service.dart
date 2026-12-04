@@ -149,6 +149,8 @@ class ApiServices {
     int pageNo, {
     String? status,
     String? search,
+    String? startDate,
+    String? endDate,
     Map<String, dynamic>? extraParams,
   }) async {
     try {
@@ -161,6 +163,12 @@ class ApiServices {
       }
       if (search != null && search.isNotEmpty) {
         url += "&search=$search";
+      }
+      if (startDate != null && startDate.isNotEmpty) {
+        url += "&start_date=$startDate";
+      }
+      if (endDate != null && endDate.isNotEmpty) {
+        url += "&end_date=$endDate";
       }
       if (extraParams != null && extraParams.isNotEmpty) {
         extraParams.forEach((key, value) {

@@ -15,6 +15,22 @@ class LeadController extends GetxController
   final TextEditingController subjectCont = TextEditingController(),
       complaintCont = TextEditingController(),
       phoneCont = TextEditingController();
+  Rx<DateTime?> startDate = Rx<DateTime?>(null);
+  Rx<DateTime?> endDate = Rx<DateTime?>(null);
+
+  String? get currentTabStatus {
+    switch (tabController.index) {
+      case 0:
+        return dueTodayKey;
+      case 1:
+        return upcomingKey;
+      case 2:
+        return overDueKey;
+      default:
+        return null;
+    }
+  }
+
   final TextEditingController pendingSearchCont = TextEditingController(),
       ongoingSearchCont = TextEditingController(),
       upcomingSearchCont = TextEditingController(),
@@ -155,6 +171,12 @@ class LeadController extends GetxController
       currentPage,
       status: status,
       search: searchQuery,
+      startDate: startDate.value != null
+          ? formatDateToString(startDate.value!)
+          : null,
+      endDate: endDate.value != null
+          ? formatDateToString(endDate.value!)
+          : null,
       extraParams: extraParams,
     );
     log("Leads Response for $status: $response");
