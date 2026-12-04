@@ -8,6 +8,7 @@ import 'package:appex_lead/main.dart';
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? title;
   final Widget? leading, trailing, bottom;
+  final List<Widget>? actions;
   final bool canNavigate;
   final Color? bgColor, titleColor;
   final VoidCallback? onNavigateBack;
@@ -16,6 +17,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.title,
     this.leading,
     this.trailing,
+    this.actions,
     this.onNavigateBack,
     this.bgColor,
     this.canNavigate = true,
@@ -30,6 +32,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(0)),
       child: AppBar(
+        actions: actions,
         actionsPadding: EdgeInsetsDirectional.all(0),
         scrolledUnderElevation: 0,
         elevation: 0,
@@ -65,8 +68,6 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           preferredSize: preferredSize,
           child: bottom ?? SizedBox(),
         ),
-
-        actions: [trailing ?? SizedBox()],
       ),
     );
   }

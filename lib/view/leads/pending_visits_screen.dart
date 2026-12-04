@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:appex_lead/component/custom_appbar.dart';
+import 'package:appex_lead/component/custom_search_bar.dart';
 import 'package:appex_lead/component/custom_button.dart';
 import 'package:appex_lead/component/custom_input_field.dart';
 import 'package:appex_lead/controller/dash/dash_controller.dart';
@@ -55,17 +56,16 @@ class _PendingVisitsScreenState extends State<PendingVisitsScreen> {
           backgroundColor: colorManager.bgDark,
           body: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: CustomInputField(
-                  isRequired: false,
-                  hint: "Search Pending Visits...",
-                  prefixIcon: Icon(Icons.search, color: colorManager.dynamicColor),
-                  controller: cont.pendingSearchCont,
-                  onChanged: (val) {
-                    cont.onSearchChanged(val, null, extraParams: extraParams);
-                  },
+              CustomSearchBar(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
                 ),
+                hintText: "Search Pending Visits...",
+                controller: cont.pendingSearchCont,
+                onChanged: (val) {
+                  cont.onSearchChanged(val, null, extraParams: extraParams);
+                },
               ),
               Expanded(
                 child: Obx(

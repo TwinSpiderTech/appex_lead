@@ -149,9 +149,23 @@ class DashController extends GetxController {
   RxString leadsTitle = "My Setups".obs;
   RxString interactionsTitle = "My Visits".obs;
   RxString pendingVisitsTitle = "Pending Visit".obs;
+  RxString complatedLeadsTitle = "History".obs;
+  RxString allLeadsTitle = "All Setups".obs;
+  RxString routeTrackingTitle = "Route Tracking".obs;
   RxString draftMenuTitle = "Drafts".obs;
   RxString draftLeadTitle = "Setups".obs;
   RxString draftInteractionTitle = "Visits".obs;
+
+  RxList<String> mainMenuOrder = <String>[
+    'my_leads',
+    'my_interactions',
+    'pending_visits',
+    'complated_leads',
+  ].obs;
+  RxList<String> draftMenuOrder = <String>[
+    'draft_leads',
+    'draft_interactions',
+  ].obs;
 
   RxMap<String, dynamic> tickets = <String, dynamic>{}.obs;
 
@@ -179,7 +193,15 @@ class DashController extends GetxController {
           updateHeaderSubTitle(headerSubTitle.value);
         }
         tickets.value = _tickets;
-        await setDataToPrefsEncoded(key: 'dashboard_tickets', value: _tickets);
+        // Inject local tracking module
+        // tickets['route_tracking'] = {
+        //   'title': 'Route Tracking',
+        //   'subtitle': 'Track movement',
+        // };
+        await setDataToPrefsEncoded(
+          key: 'dashboard_tickets',
+          value: tickets.value,
+        );
         print(tickets.value);
 
         if (listItems['upcoming_interactions'] != null) {
@@ -207,6 +229,28 @@ class DashController extends GetxController {
         }
 
         final mainItems = mainMenu['items'] ?? {};
+        if (mainItems is Map && mainItems.isNotEmpty) {
+          const defaultMainOrder = [
+            'all_leads',
+            'my_leads',
+            'my_interactions',
+            'pending_visits',
+            'complated_leads',
+          ];
+          const keyAliases = {
+            'pending_visit': 'pending_visits',
+            'completed_leads': 'complated_leads',
+          };
+          final normalizedApiKeys = mainItems.keys
+              .map((e) => keyAliases[e.toString()] ?? e.toString())
+              .where((k) => defaultMainOrder.contains(k) || k == 'route_tracking')
+              .toList();
+          mainMenuOrder.value = [
+            ...normalizedApiKeys,
+            for (final k in defaultMainOrder)
+              if (!normalizedApiKeys.contains(k)) k,
+          ];
+        }
         if (mainItems['my_leads'] != null) {
           leadsTitle.value = mainItems['my_leads'];
           updateLeadsTitle(leadsTitle.value);
@@ -216,9 +260,23 @@ class DashController extends GetxController {
           interactionsTitle.value = mainItems['my_interactions'];
           updateInteractionsTitle(interactionsTitle.value);
         }
-        if (mainItems['pending_visits'] != null) {
-          pendingVisitsTitle.value = mainItems['pending_visits'];
+        final pendingVisitLabel =
+            mainItems['pending_visit'] ?? mainItems['pending_visits'];
+        if (pendingVisitLabel != null) {
+          pendingVisitsTitle.value = pendingVisitLabel;
           updatePendingVisitsTitle(pendingVisitsTitle.value);
+        }
+        if (mainItems['all_leads'] != null) {
+          allLeadsTitle.value = mainItems['all_leads'];
+        }
+        if (mainItems['route_tracking'] != null) {
+          routeTrackingTitle.value = mainItems['route_tracking'];
+        }
+        final completedLabel =
+            mainItems['complated_leads'] ?? mainItems['completed_leads'];
+        if (completedLabel != null) {
+          complatedLeadsTitle.value = completedLabel;
+          updateCompletedLeadsTitle(complatedLeadsTitle.value);
         }
 
         if (draftsData['title'] != null) {
@@ -227,6 +285,16 @@ class DashController extends GetxController {
         }
 
         final draftItems = draftsData['items'] ?? {};
+        if (draftItems is Map && draftItems.isNotEmpty) {
+          const defaultDraftOrder = ['draft_leads', 'draft_interactions'];
+          final apiKeys = draftItems.keys.map((e) => e.toString()).toList();
+          draftMenuOrder.value = [
+            for (final k in apiKeys)
+              if (defaultDraftOrder.contains(k)) k,
+            for (final k in defaultDraftOrder)
+              if (!apiKeys.contains(k)) k,
+          ];
+        }
         if (draftItems['draft_leads'] != null) {
           draftLeadTitle.value = draftItems['draft_leads'];
           updateDraftLeadTitle(draftLeadTitle.value);

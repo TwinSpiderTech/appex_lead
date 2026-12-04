@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:appex_lead/component/custom_appbar.dart';
+import 'package:appex_lead/component/custom_search_bar.dart';
 import 'package:appex_lead/component/custom_button.dart';
 import 'package:appex_lead/component/custom_input_field.dart';
 import 'package:appex_lead/controller/dash/dash_controller.dart';
@@ -9,6 +10,7 @@ import 'package:appex_lead/main.dart';
 import 'package:appex_lead/utils/helpers.dart';
 import 'package:appex_lead/view/leads/lead_details_layout2.dart';
 import 'package:appex_lead/component/summary_card.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -28,12 +30,14 @@ class _LeadScreenState extends State<LeadScreen> {
       final cont = Get.find<LeadController>();
       cont.getLeads(reset: true, status: overDueKey);
       cont.getLeads(reset: true, status: dueTodayKey);
-      cont.getLeads(reset: true, status: completedKey);
+      // cont.getLeads(reset: true, status: completedKey);
+      cont.getLeads(reset: true, status: upcomingKey);
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final keyboardVisible = MediaQuery.of(context).viewInsets.bottom > 0;
     return GetBuilder<LeadController>(
       init: LeadController(),
       builder: (cont) {
@@ -47,6 +51,7 @@ class _LeadScreenState extends State<LeadScreen> {
                   Get.back();
                 },
                 title: Get.find<DashController>().leadFormTitle.value + 's',
+
                 bottom: TabBar(
                   controller: cont.tabController,
                   indicatorColor: colorManager.primaryColor,
@@ -58,7 +63,16 @@ class _LeadScreenState extends State<LeadScreen> {
                         "Due Today",
                         style: primaryTextStyle.copyWith(
                           color: colorManager.whiteColor,
-                          fontSize: 16,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ),
+                    Tab(
+                      child: Text(
+                        "Upcoming",
+                        style: primaryTextStyle.copyWith(
+                          color: colorManager.whiteColor,
+                          fontSize: 12,
                         ),
                       ),
                     ),
@@ -67,19 +81,19 @@ class _LeadScreenState extends State<LeadScreen> {
                         "Overdue",
                         style: primaryTextStyle.copyWith(
                           color: colorManager.whiteColor,
-                          fontSize: 16,
+                          fontSize: 12,
                         ),
                       ),
                     ),
-                    Tab(
-                      child: Text(
-                        "Completed",
-                        style: primaryTextStyle.copyWith(
-                          color: colorManager.whiteColor,
-                          fontSize: 16,
-                        ),
-                      ),
-                    ),
+                    // Tab(
+                    //   child: Text(
+                    //     "Completed",
+                    //     style: primaryTextStyle.copyWith(
+                    //       color: colorManager.whiteColor,
+                    //       fontSize: 12,
+                    //     ),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -87,104 +101,121 @@ class _LeadScreenState extends State<LeadScreen> {
           ),
           backgroundColor: colorManager.bgDark,
           body: TabBarView(
-            controller: cont.tabController,
-            children: [
-              HistoryTab(
-                cont: cont,
-                history: cont.ongoingLeads,
-                isLoading: cont.ongoingLoading,
-                status: dueTodayKey,
-              ),
-              HistoryTab(
-                cont: cont,
-                history: cont.pendingLeads,
-                isLoading: cont.pendingLoading,
-                status: overDueKey,
-              ),
-              HistoryTab(
-                cont: cont,
-                history: cont.closedLeads,
-                isLoading: cont.closedLoading,
-                status: completedKey,
-              ),
-            ],
-          ),
+                  controller: cont.tabController,
+                  children: [
+                    HistoryTab(
+                      cont: cont,
+                      history: cont.ongoingLeads,
+                      isLoading: cont.ongoingLoading,
+                      status: dueTodayKey,
+                    ),
+                    HistoryTab(
+                      cont: cont,
+                      history: cont.upcomingLeads,
+                      isLoading: cont.upcomingLoading,
+                      status: upcomingKey,
+                    ),
+                    HistoryTab(
+                      cont: cont,
+                      history: cont.pendingLeads,
+                      isLoading: cont.pendingLoading,
+                      status: overDueKey,
+                    ),
+                    // HistoryTab(
+                    //   cont: cont,
+                    //   history: cont.closedLeads,
+                    //   isLoading: cont.closedLoading,
+                    //   status: completedKey,
+                    // ),
+                  ],
+                ),
           floatingActionButtonLocation:
-              FloatingActionButtonLocation.centerDocked,
-          floatingActionButton: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 0, horizontal: 32),
-            child: Column(
-              spacing: 4,
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                SizedBox(
-                  height: 50,
-                  child: GetBuilder<LeadController>(
-                    builder: (c) {
-                      int currentPage = 1;
-                      bool hasNext = false;
-                      bool isLoading = false;
+              FloatingActionButtonLocation.miniCenterDocked,
+          floatingActionButton: keyboardVisible
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 0,
+                    horizontal: 32,
+                  ),
+                  child: Column(
+                    spacing: 4,
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      SizedBox(
+                        height: 50,
+                        child: GetBuilder<LeadController>(
+                          builder: (c) {
+                            int currentPage = 1;
+                            bool hasNext = false;
+                            bool isLoading = false;
 
-                      if (c.tabController.index == 0) {
-                        currentPage = c.ongoingPage;
-                        hasNext = c.ongoingHasNext;
-                        isLoading = c.ongoingLoading.value;
-                      } else if (c.tabController.index == 1) {
-                        currentPage = c.pendingPage;
-                        hasNext = c.pendingHasNext;
-                        isLoading = c.pendingLoading.value;
-                      } else if (c.tabController.index == 2) {
-                        currentPage = c.closedPage;
-                        hasNext = c.closedHasNext;
-                        isLoading = c.closedLoading.value;
-                      }
+                            if (c.tabController.index == 0) {
+                              currentPage = c.ongoingPage;
+                              hasNext = c.ongoingHasNext;
+                              isLoading = c.ongoingLoading.value;
+                            } else if (c.tabController.index == 1) {
+                              currentPage = c.upcomingPage;
+                              hasNext = c.upcomingHasNext;
+                              isLoading = c.upcomingLoading.value;
+                            } else if (c.tabController.index == 2) {
+                              currentPage = c.pendingPage;
+                              hasNext = c.pendingHasNext;
+                              isLoading = c.pendingLoading.value;
+                            } else if (c.tabController.index == 3) {
+                              currentPage = c.closedPage;
+                              hasNext = c.closedHasNext;
+                              isLoading = c.closedLoading.value;
+                            }
 
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          SizedBox(
-                            width: 100,
-                            child: isLoading
-                                ? const SizedBox()
-                                : currentPage > 1
-                                ? CustomButton(
-                                    disabled: currentPage <= 1,
-                                    label: "Previous",
-                                    onTap: () => {
-                                      currentPage > 1 ? c.previousPage() : null,
-                                    },
-                                  )
-                                : null,
-                          ),
-                          if (currentPage.toString() != '1')
-                            Text(
-                              "Page $currentPage",
-                              style: primaryTextStyle.copyWith(
-                                color: colorManager.textColor,
-                              ),
-                            ),
-                          SizedBox(
-                            width: 100,
-                            child: isLoading
-                                ? const SizedBox()
-                                : hasNext
-                                ? CustomButton(
-                                    disabled: !hasNext,
-                                    label: "Next",
-                                    onTap: () => {
-                                      hasNext ? c.nextPage() : null,
-                                    },
-                                  )
-                                : null,
-                          ),
-                        ],
-                      );
-                    },
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  width: 100,
+                                  child: isLoading
+                                      ? const SizedBox()
+                                      : (kDebugMode || currentPage > 1)
+                                      ? CustomButton(
+                                          disabled: currentPage <= 1,
+                                          label: "Previous",
+                                          onTap: () => {
+                                            currentPage > 1
+                                                ? c.previousPage()
+                                                : null,
+                                          },
+                                        )
+                                      : null,
+                                ),
+                                if (kDebugMode || currentPage.toString() != '1')
+                                  Text(
+                                    "Page $currentPage",
+                                    style: primaryTextStyle.copyWith(
+                                      color: colorManager.textColor,
+                                    ),
+                                  ),
+                                SizedBox(
+                                  width: 100,
+                                  child: isLoading
+                                      ? const SizedBox()
+                                      : (kDebugMode || hasNext)
+                                      ? CustomButton(
+                                          disabled: !hasNext,
+                                          label: "Next",
+                                          onTap: () => {
+                                            hasNext ? c.nextPage() : null,
+                                          },
+                                        )
+                                      : null,
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-            ),
-          ),
         );
       },
     );
@@ -209,22 +240,22 @@ class HistoryTab extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Padding(
+        CustomSearchBar(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: CustomInputField(
-            isRequired: false,
-            hint:
-                "Search ${Get.find<DashController>().leadFormTitle.value}s...",
-            prefixIcon: Icon(Icons.search, color: colorManager.dynamicColor),
-            controller: status == overDueKey
-                ? cont.pendingSearchCont
-                : status == dueTodayKey
-                ? cont.ongoingSearchCont
-                : cont.closedSearchCont,
-            onChanged: (val) {
-              cont.onSearchChanged(val, status);
-            },
-          ),
+          hintText:
+              "Search ${Get.find<DashController>().leadFormTitle.value}s...",
+          controller: status == overDueKey
+              ? cont.pendingSearchCont
+              : status == dueTodayKey
+              ? cont.ongoingSearchCont
+              : status == upcomingKey
+              ? cont.upcomingSearchCont
+              : status == allLeadsKey
+              ? cont.allSearchCont
+              : cont.closedSearchCont,
+          onChanged: (val) {
+            cont.onSearchChanged(val, status);
+          },
         ),
         Expanded(
           child: Obx(

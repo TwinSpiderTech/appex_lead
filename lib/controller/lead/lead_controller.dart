@@ -15,8 +15,26 @@ class LeadController extends GetxController
   final TextEditingController subjectCont = TextEditingController(),
       complaintCont = TextEditingController(),
       phoneCont = TextEditingController();
+  Rx<DateTime?> startDate = Rx<DateTime?>(null);
+  Rx<DateTime?> endDate = Rx<DateTime?>(null);
+
+  String? get currentTabStatus {
+    switch (tabController.index) {
+      case 0:
+        return dueTodayKey;
+      case 1:
+        return upcomingKey;
+      case 2:
+        return overDueKey;
+      default:
+        return null;
+    }
+  }
+
   final TextEditingController pendingSearchCont = TextEditingController(),
       ongoingSearchCont = TextEditingController(),
+      upcomingSearchCont = TextEditingController(),
+      allSearchCont = TextEditingController(),
       closedSearchCont = TextEditingController();
   Map<String, dynamic>? selectedCategory;
   RxString leadEndPoint = "".obs;
@@ -24,16 +42,27 @@ class LeadController extends GetxController
   // Tab-based states
   List<Map<String, dynamic>>? pendingLeads,
       ongoingLeads,
+      upcomingLeads,
       closedLeads,
+      allLeads,
       physicalVerificationPendingLeads;
-  int pendingPage = 1, ongoingPage = 1, closedPage = 1, pvpPage = 1;
+  int pendingPage = 1,
+      ongoingPage = 1,
+      upcomingPage = 1,
+      closedPage = 1,
+      pvpPage = 1,
+      allLeadPage = 1;
   bool pendingHasNext = false,
       ongoingHasNext = false,
+      upcomingHasNext = false,
       closedHasNext = false,
+      allLeadsHasNext = false,
       pvpHasNext = false;
   RxBool pendingLoading = false.obs,
       ongoingLoading = false.obs,
+      upcomingLoading = false.obs,
       closedLoading = false.obs,
+      allLeadsLoading = false.obs,
       physicalVerificationPendingLoading = false.obs;
 
   bool isLoaded = false;
@@ -62,6 +91,8 @@ class LeadController extends GetxController
     complaintNO = '';
     pendingSearchCont.clear();
     ongoingSearchCont.clear();
+    upcomingSearchCont.clear();
+    allSearchCont.clear();
     closedSearchCont.clear();
     update();
   }
@@ -110,6 +141,16 @@ class LeadController extends GetxController
       currentPage = closedPage;
       searchQuery = closedSearchCont.text;
       closedLoading.value = true;
+    } else if (status == upcomingKey) {
+      if (reset) upcomingPage = 1;
+      currentPage = upcomingPage;
+      searchQuery = upcomingSearchCont.text;
+      upcomingLoading.value = true;
+    } else if (status == allLeadsKey) {
+      if (reset) allLeadPage = 1;
+      currentPage = allLeadPage;
+      searchQuery = allSearchCont.text;
+      allLeadsLoading.value = true;
     } else if (extraParams != null &&
         extraParams['ownership_status'] == 'physical_verification_pending') {
       if (reset) pvpPage = 1;
@@ -130,6 +171,12 @@ class LeadController extends GetxController
       currentPage,
       status: status,
       search: searchQuery,
+      startDate: startDate.value != null
+          ? formatDateToString(startDate.value!)
+          : null,
+      endDate: endDate.value != null
+          ? formatDateToString(endDate.value!)
+          : null,
       extraParams: extraParams,
     );
     log("Leads Response for $status: $response");
@@ -155,6 +202,12 @@ class LeadController extends GetxController
       } else if (status == completedKey) {
         closedLeads = fetchedHistory;
         closedHasNext = hasNext;
+      } else if (status == upcomingKey) {
+        upcomingLeads = fetchedHistory;
+        upcomingHasNext = hasNext;
+      } else if (status == allLeadsKey) {
+        allLeads = fetchedHistory;
+        allLeadsHasNext = hasNext;
       } else if (extraParams != null &&
           extraParams['ownership_status'] == 'physical_verification_pending') {
         physicalVerificationPendingLeads = fetchedHistory;
@@ -170,28 +223,45 @@ class LeadController extends GetxController
       } else if (status == completedKey) {
         closedLeads = [];
         closedHasNext = false;
+      } else if (status == upcomingKey) {
+        upcomingLeads = [];
+        upcomingHasNext = false;
+      } else if (status == allLeadsKey) {
+        allLeads = [];
+        allLeadsHasNext = false;
       }
     }
 
     loading.value = false;
     pendingLoading.value = false;
     ongoingLoading.value = false;
+    upcomingLoading.value = false;
     closedLoading.value = false;
+    allLeadsLoading.value = false;
     physicalVerificationPendingLoading.value = false;
     update();
   }
 
-  void nextPage() async {
-    String? status;
-    if (tabController.index == 0) {
+  void nextPage({String? status}) async {
+    if (status == completedKey) {
+      if (!closedHasNext) return;
+      closedPage++;
+    } else if (status == allLeadsKey) {
+      if (!allLeadsHasNext) return;
+      allLeadPage++;
+    } else if (tabController.index == 0) {
       if (!ongoingHasNext) return;
       ongoingPage++;
       status = dueTodayKey;
     } else if (tabController.index == 1) {
+      if (!upcomingHasNext) return;
+      upcomingPage++;
+      status = upcomingKey;
+    } else if (tabController.index == 2) {
       if (!pendingHasNext) return;
       pendingPage++;
       status = overDueKey;
-    } else if (tabController.index == 2) {
+    } else if (tabController.index == 3) {
       if (!closedHasNext) return;
       closedPage++;
       status = completedKey;
@@ -200,17 +270,26 @@ class LeadController extends GetxController
     if (status != null) await getLeads(status: status);
   }
 
-  void previousPage() async {
-    String? status;
-    if (tabController.index == 0) {
+  void previousPage({String? status}) async {
+    if (status == completedKey) {
+      if (closedPage <= 1) return;
+      closedPage--;
+    } else if (status == allLeadsKey) {
+      if (allLeadPage <= 1) return;
+      allLeadPage--;
+    } else if (tabController.index == 0) {
       if (ongoingPage <= 1) return;
       ongoingPage--;
       status = dueTodayKey;
     } else if (tabController.index == 1) {
+      if (upcomingPage <= 1) return;
+      upcomingPage--;
+      status = upcomingKey;
+    } else if (tabController.index == 2) {
       if (pendingPage <= 1) return;
       pendingPage--;
       status = overDueKey;
-    } else if (tabController.index == 2) {
+    } else if (tabController.index == 3) {
       if (closedPage <= 1) return;
       closedPage--;
       status = completedKey;

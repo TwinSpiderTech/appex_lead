@@ -149,23 +149,33 @@ class ApiServices {
     int pageNo, {
     String? status,
     String? search,
+    String? startDate,
+    String? endDate,
     Map<String, dynamic>? extraParams,
   }) async {
     try {
       String url =
           "${Urls.env == 'dev' ? "http://" : "https://"}${Urls.leadsURL}?page=$pageNo";
       if (status != null && status.isNotEmpty) {
-        url += "&lead_status=$status";
+        if (status != allLeadsKey) {
+          url += "&lead_status=$status";
+        }
       }
       if (search != null && search.isNotEmpty) {
         url += "&search=$search";
+      }
+      if (startDate != null && startDate.isNotEmpty) {
+        url += "&start_date=$startDate";
+      }
+      if (endDate != null && endDate.isNotEmpty) {
+        url += "&end_date=$endDate";
       }
       if (extraParams != null && extraParams.isNotEmpty) {
         extraParams.forEach((key, value) {
           url += "&$key=$value";
         });
       }
-      print(url);
+      print("Lead URL => $url");
       final response = await _dio.get(url);
       return response.data;
     } on DioException catch (e) {
@@ -399,6 +409,18 @@ class ApiServices {
       return null;
     } catch (e) {
       log('Error occurred: $e');
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> syncRoute(
+    Map<String, dynamic> routeData,
+  ) async {
+    try {
+      final response = await postData(Urls.syncRouteURL, data: routeData);
+      return response;
+    } catch (e) {
+      log('Error syncing route: $e');
       return null;
     }
   }

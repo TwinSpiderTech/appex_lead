@@ -3,6 +3,8 @@ import 'package:appex_lead/controller/interaction/interaction_controller.dart';
 import 'package:appex_lead/main.dart';
 import 'package:appex_lead/utils/helpers.dart';
 import 'package:appex_lead/view/interaction/interaction_details_layout.dart';
+import 'package:appex_lead/component/custom_date_filter.dart';
+import 'package:appex_lead/component/custom_search_bar.dart';
 import 'package:appex_lead/component/summary_card.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -48,37 +50,21 @@ class _InteractionScreenState extends State<InteractionScreen> {
           onPressed: () => Get.back(),
         ),
         actions: [
-          IconButton(
-            onPressed: () async {
-              final List<DateTime>? picked = await showCustomDateRangePicker(
-                context: context,
-                initialDateRange:
-                    controller.startDate.value != null &&
-                        controller.endDate.value != null
-                    ? DateTimeRange(
-                        start: controller.startDate.value!,
-                        end: controller.endDate.value!,
-                      )
-                    : null,
-                firstDate: DateTime(2000),
-                lastDate: DateTime(2100),
-              );
-
-              if (picked != null && picked.length == 2) {
-                controller.startDate.value = picked[0];
-                controller.endDate.value = picked[1];
+          Obx(
+            () => CustomDateFilterButton(
+              startDate: controller.startDate.value,
+              endDate: controller.endDate.value,
+              onDateRangeSelected: (start, end) {
+                controller.startDate.value = start;
+                controller.endDate.value = end;
                 controller.fetchInteractions(
                   controller.currentUrl,
                   reset: true,
                 );
-              }
-            },
-            icon: HugeIcon(
-              icon: HugeIcons.strokeRoundedCalendarUser,
-              color: colorManager.whiteColor,
+              },
             ),
           ),
-          SizedBox(width: 12),
+          const SizedBox(width: 12),
         ],
       ),
       body: Column(
@@ -176,25 +162,9 @@ class _InteractionScreenState extends State<InteractionScreen> {
   }
 
   Widget _buildSearchBar() {
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        decoration: BoxDecoration(
-          color: Colors.grey.shade100,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: TextField(
-          controller: controller.searchCont,
-          onChanged: controller.onSearchChanged,
-          decoration: InputDecoration(
-            hintText: "Search...",
-            border: InputBorder.none,
-            hintStyle: TextStyle(color: Colors.grey.shade500),
-            icon: Icon(Icons.search, color: Colors.grey.shade400),
-          ),
-        ),
-      ),
+    return CustomSearchBar(
+      controller: controller.searchCont,
+      onChanged: controller.onSearchChanged,
     );
   }
 

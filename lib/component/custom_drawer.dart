@@ -1,4 +1,3 @@
-import 'package:appex_lead/component/custom_switch.dart';
 import 'package:appex_lead/service/app_infor_service.dart';
 import 'package:appex_lead/service/firebase_service.dart';
 import 'package:appex_lead/utils/app_routes.dart';
@@ -7,9 +6,11 @@ import 'package:appex_lead/utils/helpers.dart';
 import 'package:appex_lead/view/form/drafts_screen.dart';
 import 'package:appex_lead/view/interaction/inteaction_screen.dart';
 import 'package:appex_lead/view/interaction/interaction_drafts_screen.dart';
-import 'package:appex_lead/view/form/forms.dart';
+import 'package:appex_lead/view/leads/lead_history.dart';
 import 'package:appex_lead/view/leads/lead_screen.dart';
 import 'package:appex_lead/view/leads/pending_visits_screen.dart';
+import 'package:appex_lead/view/tracking/route_history.dart';
+import 'package:appex_lead/view/method_channel_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -18,8 +19,6 @@ import 'package:appex_lead/utils/auth_service.dart';
 import 'package:appex_lead/view/app_settings.dart';
 import 'package:appex_lead/view/shared_prefs_screen.dart';
 import 'package:appex_lead/controller/dash/dash_controller.dart';
-import 'package:appex_lead/service/api_service.dart';
-import 'package:appex_lead/view/auth/login.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 class CustomDrawer extends StatefulWidget {
@@ -72,49 +71,21 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   _buildSectionHeader(dash.mainMenuTitle.value),
-                  DrawerItem(
-                    title: dash.leadsTitle.value,
-                    icon: HugeIcons.strokeRoundedFolder01,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const LeadScreen());
-                    },
-                  ),
-                  DrawerItem(
-                    title: dash.interactionsTitle.value,
-                    icon: HugeIcons.strokeRoundedMessage01,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const InteractionScreen());
-                    },
-                  ),
-                  DrawerItem(
-                    title: dash.pendingVisitsTitle.value,
-                    icon: HugeIcons.strokeRoundedCalendar01,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const PendingVisitsScreen());
-                    },
-                  ),
+                  ...dash.mainMenuOrder
+                      .map((key) => _buildMainMenuItem(key, dash))
+                      .whereType<Widget>(),
                   const SizedBox(height: 16),
                   _buildSectionHeader(dash.draftMenuTitle.value),
-                  DrawerItem(
-                    title: dash.draftLeadTitle.value,
-                    icon: HugeIcons.strokeRoundedDocumentCode,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const DraftsScreen());
-                    },
-                  ),
-                  DrawerItem(
-                    title: dash.draftInteractionTitle.value,
-                    icon: HugeIcons.strokeRoundedMessageQuestion,
-                    onTap: () {
-                      Get.back();
-                      Get.to(() => const InteractionDraftsScreen());
-                    },
-                  ),
+                  ...dash.draftMenuOrder
+                      .map((key) => _buildDraftMenuItem(key, dash))
+                      .whereType<Widget>(),
                   const SizedBox(height: 16),
+                  _buildSectionHeader("SETTINGS"),
+                  DrawerItem(
+                    title: "Settings",
+                    icon: HugeIcons.strokeRoundedSettings03,
+                    onTap: () => Get.to(() => const AppSettings()),
+                  ),
                   if (kDebugMode) ...[
                     _buildSectionHeader("SYSTEM"),
                     DrawerItem(
@@ -122,12 +93,6 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       icon: HugeIcons.strokeRoundedDatabase01,
                       onTap: () => Get.to(() => const SharePrefScreen()),
                     ),
-                    DrawerItem(
-                      title: "Settings",
-                      icon: HugeIcons.strokeRoundedSettings03,
-                      onTap: () => Get.to(() => const AppSettings()),
-                    ),
-
                     if (token.isNotEmpty)
                       DrawerItem(
                         title: "Form Templates",
@@ -137,6 +102,14 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           Get.toNamed(AppPages.formsList);
                         },
                       ),
+                    // if (kDebugMode)
+                    // DrawerItem(
+                    //   title: "Method Channels",
+                    //   icon: HugeIcons.strokeRoundedDeveloper,
+                    //   onTap: () {
+                    //     Get.to(() => MethodChannelScreen());
+                    //   },
+                    // ),
                   ],
                 ],
               );
@@ -148,6 +121,94 @@ class _CustomDrawerState extends State<CustomDrawer> {
         ],
       ),
     );
+  }
+
+  Widget? _buildMainMenuItem(String key, DashController dash) {
+    switch (key) {
+      case 'my_leads':
+        return DrawerItem(
+          title: dash.leadsTitle.value,
+          icon: HugeIcons.strokeRoundedFolder01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const LeadScreen());
+          },
+        );
+      case 'my_interactions':
+        return DrawerItem(
+          title: dash.interactionsTitle.value,
+          icon: HugeIcons.strokeRoundedMessage01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const InteractionScreen());
+          },
+        );
+      case 'pending_visits':
+      case 'pending_visit':
+        return DrawerItem(
+          title: dash.pendingVisitsTitle.value,
+          icon: HugeIcons.strokeRoundedCalendar01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const PendingVisitsScreen());
+          },
+        );
+      case 'all_leads':
+        return DrawerItem(
+          title: dash.allLeadsTitle.value,
+          icon: HugeIcons.strokeRoundedTransactionHistory,
+          onTap: () {
+            Get.back();
+            Get.to(() => const LeadHistory(isAllLeads: true));
+          },
+        );
+      case 'complated_leads':
+      case 'completed_leads':
+        return DrawerItem(
+          title: dash.complatedLeadsTitle.value,
+          icon: HugeIcons.strokeRoundedTransactionHistory,
+          onTap: () {
+            Get.back();
+            Get.to(() => const LeadHistory(isAllLeads: false));
+          },
+        );
+      case 'route_tracking':
+        return DrawerItem(
+          title: dash.routeTrackingTitle.value,
+          icon: HugeIcons.strokeRoundedLocation01,
+          onTap: () {
+            Get.back();
+            Get.to(() => const RouteHistoryScreen());
+          },
+        );
+      default:
+        return null;
+    }
+  }
+
+  Widget? _buildDraftMenuItem(String key, DashController dash) {
+    switch (key) {
+      case 'draft_leads':
+        return DrawerItem(
+          title: dash.draftLeadTitle.value,
+          icon: HugeIcons.strokeRoundedDocumentCode,
+          onTap: () {
+            Get.back();
+            Get.to(() => const DraftsScreen());
+          },
+        );
+      case 'draft_interactions':
+        return DrawerItem(
+          title: dash.draftInteractionTitle.value,
+          icon: HugeIcons.strokeRoundedMessageQuestion,
+          onTap: () {
+            Get.back();
+            Get.to(() => const InteractionDraftsScreen());
+          },
+        );
+      default:
+        return null;
+    }
   }
 
   Widget _buildHeader(BuildContext context) {
