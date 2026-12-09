@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:appex_lead/component/custom_appbar.dart';
+import 'package:appex_lead/component/custom_date_filter.dart';
 import 'package:appex_lead/component/custom_search_bar.dart';
 import 'package:appex_lead/component/custom_button.dart';
 import 'package:appex_lead/component/custom_input_field.dart';
@@ -51,7 +52,29 @@ class _LeadScreenState extends State<LeadScreen> {
                   Get.back();
                 },
                 title: Get.find<DashController>().leadFormTitle.value + 's',
-
+                actions: [
+                  Obx(
+                    () => Text(
+                      "Total: ${cont.totalRecords.value}",
+                      style: TextStyle(color: colorManager.whiteColor),
+                    ),
+                  ),
+                  SizedBox(width: 20),
+                  // Obx(
+                  //   () => CustomDateFilterButton(
+                  //     startDate: cont.startDate.value,
+                  //     endDate: cont.endDate.value,
+                  //     onDateRangeSelected: (start, end) {
+                  //       cont.startDate.value = start;
+                  //       cont.endDate.value = end;
+                  //       cont.getLeads(
+                  //         reset: true,
+                  //         status: widget.isAllLeads
+                  //             ? allLeadsKey
+                  //             : completedKey,
+                  //       );
+                  //     },
+                ],
                 bottom: TabBar(
                   controller: cont.tabController,
                   indicatorColor: colorManager.primaryColor,
@@ -101,34 +124,34 @@ class _LeadScreenState extends State<LeadScreen> {
           ),
           backgroundColor: colorManager.bgDark,
           body: TabBarView(
-                  controller: cont.tabController,
-                  children: [
-                    HistoryTab(
-                      cont: cont,
-                      history: cont.ongoingLeads,
-                      isLoading: cont.ongoingLoading,
-                      status: dueTodayKey,
-                    ),
-                    HistoryTab(
-                      cont: cont,
-                      history: cont.upcomingLeads,
-                      isLoading: cont.upcomingLoading,
-                      status: upcomingKey,
-                    ),
-                    HistoryTab(
-                      cont: cont,
-                      history: cont.pendingLeads,
-                      isLoading: cont.pendingLoading,
-                      status: overDueKey,
-                    ),
-                    // HistoryTab(
-                    //   cont: cont,
-                    //   history: cont.closedLeads,
-                    //   isLoading: cont.closedLoading,
-                    //   status: completedKey,
-                    // ),
-                  ],
-                ),
+            controller: cont.tabController,
+            children: [
+              HistoryTab(
+                cont: cont,
+                history: cont.ongoingLeads,
+                isLoading: cont.ongoingLoading,
+                status: dueTodayKey,
+              ),
+              HistoryTab(
+                cont: cont,
+                history: cont.upcomingLeads,
+                isLoading: cont.upcomingLoading,
+                status: upcomingKey,
+              ),
+              HistoryTab(
+                cont: cont,
+                history: cont.pendingLeads,
+                isLoading: cont.pendingLoading,
+                status: overDueKey,
+              ),
+              // HistoryTab(
+              //   cont: cont,
+              //   history: cont.closedLeads,
+              //   isLoading: cont.closedLoading,
+              //   status: completedKey,
+              // ),
+            ],
+          ),
           floatingActionButtonLocation:
               FloatingActionButtonLocation.miniCenterDocked,
           floatingActionButton: keyboardVisible

@@ -65,6 +65,8 @@ class LeadController extends GetxController
       allLeadsLoading = false.obs,
       physicalVerificationPendingLoading = false.obs;
 
+  RxInt totalRecords = 0.obs;
+
   bool isLoaded = false;
   String complaintNO = '';
   Timer? _searchTimer;
@@ -185,6 +187,7 @@ class LeadController extends GetxController
       var data = response['data'] ?? [];
       leadEndPoint.value = dig(data, ['detail_endpoint']) ?? '';
       bool hasNext = dig(response, ['meta', 'next_page']) ?? true;
+      totalRecords.value = dig(response, ['meta', 'total']) ?? 0;
 
       prettyPrint(data);
 

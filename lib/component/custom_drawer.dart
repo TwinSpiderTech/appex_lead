@@ -169,7 +169,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
           icon: HugeIcons.strokeRoundedTransactionHistory,
           onTap: () {
             Get.back();
-            Get.to(() => const LeadHistory(isAllLeads: false));
+            Get.to(() => const LeadHistory(isAllLeads: false, isHistory: true));
           },
         );
       case 'route_tracking':

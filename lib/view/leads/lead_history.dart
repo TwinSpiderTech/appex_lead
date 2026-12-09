@@ -12,7 +12,12 @@ import 'package:get/get.dart';
 
 class LeadHistory extends StatefulWidget {
   final bool isAllLeads;
-  const LeadHistory({super.key, this.isAllLeads = false});
+  final bool isHistory;
+  const LeadHistory({
+    super.key,
+    this.isAllLeads = false,
+    this.isHistory = false,
+  });
 
   @override
   State<LeadHistory> createState() => _LeadHistoryState();
@@ -40,7 +45,7 @@ class _LeadHistoryState extends State<LeadHistory> {
         return Scaffold(
           backgroundColor: colorManager.bgDark,
           appBar: PreferredSize(
-            preferredSize: widget.isAllLeads
+            preferredSize: widget.isAllLeads || widget.isHistory
                 ? Size.fromHeight(kToolbarHeight)
                 : const Size.fromHeight(kToolbarHeight + 48),
             child: Obx(
@@ -54,6 +59,12 @@ class _LeadHistoryState extends State<LeadHistory> {
                     : Get.find<DashController>().complatedLeadsTitle.value,
                 actions: [
                   Obx(
+                    () => Text(
+                      "Total: ${cont.totalRecords.value}",
+                      style: TextStyle(color: colorManager.whiteColor),
+                    ),
+                  ),
+                  Obx(
                     () => CustomDateFilterButton(
                       startDate: cont.startDate.value,
                       endDate: cont.endDate.value,
@@ -62,7 +73,9 @@ class _LeadHistoryState extends State<LeadHistory> {
                         cont.endDate.value = end;
                         cont.getLeads(
                           reset: true,
-                          status: widget.isAllLeads ? allLeadsKey : completedKey,
+                          status: widget.isAllLeads
+                              ? allLeadsKey
+                              : completedKey,
                         );
                       },
                     ),
