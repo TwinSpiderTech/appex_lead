@@ -14,8 +14,6 @@ Appex Field Force (package `appex_lead`) is a Flutter app for field sales teams,
 8. [Backend API](#backend-api)
 9. [Local storage](#local-storage)
 10. [Common tasks](#common-tasks)
-11. [Quality checks](#quality-checks)
-12. [Known issues](#known-issues)
 
 ## Tech stack
 
@@ -358,33 +356,3 @@ Logout removes only the token and email. Drafts, caches and routes stay on the d
 **Add a sidebar item.** Handle its key in `_buildMainMenuItem` in `custom_drawer.dart`, and add it to the allowed keys in `DashController.loadDashboard()`.
 
 **Add a dashboard tile.** Add its key to `gridItems` in `dashboard.dart`. The server must only send keys that exist there.
-
-## Quality checks
-
-```bash
-flutter analyze
-flutter test
-```
-
-Current state:
-
-- `flutter analyze` reports about 300 issues, all warnings and info, mostly existing lint and deprecations.
-- `flutter test` fails. `test/widget_test.dart` is still the default counter test. There is no real test coverage yet.
-
-## Known issues
-
-Found by reading the code. Fix or confirm these before relying on the affected behaviour.
-
-| Issue | Effect | Where |
-| --- | --- | --- |
-| `logoutUser()` clears the key `token`, but the session is stored as `session_token` | An expired session (401) or a deleted account does not clear the session or, on 401, return to login | `helpers.dart`, `constants.dart`, `auth_service.dart` |
-| Sidebar **Logout** does not call the logout endpoint | The server session stays active | `custom_drawer.dart` |
-| The device token URL has no `https://` | The FCM token update is likely to fail | `ApiServices.updateDeviceToken` |
-| `field_visibility` is converted to a string when parsed | Conditional (object) visibility does not work | `form_model.dart` |
-| The input widget reads `regax`; submit validation reads `regex` or `regax` | A `regex` key is checked only on submit | `form_field_widgets.dart` |
-| **Delete Account** in Settings ignores `can_delete` | The flag hides only the sidebar entry | `app_settings.dart` |
-| No offline handling | `ConnectionManagerController` and the no-internet screen are unused | `controller/`, `view/internet/` |
-| Background tracking uses Android-specific settings | Reliability on iOS is unverified | `route_controller.dart` |
-| Dev login credentials are hard-coded | They are in source control, although the button is debug-only | `login.dart` |
-| Tokens and form data are logged | Sensitive data can appear in device logs | Services and controllers |
-| "Form Templates" uses `business/interaction/` (singular) | That debug screen may not load the interaction form | `forms.dart` |
